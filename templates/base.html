@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeaveFlow · Leave Manager</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+<nav><a class="brand" href="{{ url_for('dashboard') }}"><span>LF</span><span class="brand-name">LeaveFlow</span></a>
+{% if g.user %}<div class="nav-user"><span class="nav-identity">{{ g.user.name }}<small>{{ g.user.role|title }} portal</small></span><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="secondary">Log out <span aria-hidden="true">↗</span></button></form></div>{% endif %}</nav>
+<main>
+{% for category, message in get_flashed_messages(with_categories=true) %}<div class="notice {{ category }}" role="status">{{ message }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+<footer>LeaveFlow <span>Employee leave management</span></footer>
+</body></html>

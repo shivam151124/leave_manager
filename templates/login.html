@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block content %}
+<div class="login-layout">
+<section class="intro space-hero"><div class="hero-copy"><p class="eyebrow"><span class="signal"></span> A CLEARER WAY TO PLAN TIME OFF</p><h1>Your leave.<br><span>Your life.</span></h1><p>Apply for time away and follow every request from submission to decision.</p><div class="hero-tags"><span>12 days to start</span><span>One clear view</span></div></div><div class="space-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="planet"><span class="planet-surface"></span><span class="planet-clouds"></span></div><span class="space-label">TIME WELL SPENT</span></div></section>
+<section class="panel login-panel"><p class="eyebrow">WELCOME BACK</p><h2>Sign in to LeaveFlow</h2><p class="muted">Use your employee or manager account.</p>
+<form method="post">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<label>Username<input name="username" maxlength="80" autocomplete="username" required autofocus></label>
+<label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+<button>Sign in <span aria-hidden="true">↗</span></button>
+</form><p class="login-note">Three failed attempts block the account for 5 minutes.</p>
+</section></div>
+{% endblock %}

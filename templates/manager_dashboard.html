@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% block content %}
+{% set pending = requests|selectattr('status','equalto','Pending')|list %}
+{% set approved = requests|selectattr('status','equalto','Approved')|list %}
+{% set rejected = requests|selectattr('status','equalto','Rejected')|list %}
+<header class="hero space-hero manager-hero">
+<div class="hero-copy"><p class="eyebrow"><span class="signal"></span> MANAGER PORTAL · LEAVEFLOW</p><h1>Keep your team<br><span>in orbit.</span></h1><p>One calm place to review requests, support your people, and keep plans on track.</p><div class="hero-tags"><span>{{ pending|length }} need your attention</span><span>Team overview</span></div></div>
+<div class="space-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="planet"><span class="planet-surface"></span><span class="planet-clouds"></span></div><span class="space-label">YOUR TEAM, IN VIEW</span></div>
+</header>
+<section class="stats" aria-label="Team leave summary">
+<article class="stat balance"><span>Total requests</span><strong>{{ requests|length }}</strong><p>Across your team</p></article>
+<article class="stat"><span>Pending review</span><strong>{{ pending|length }}</strong><p>Ready for a decision</p></article>
+<article class="stat"><span>Approved</span><strong>{{ approved|length }}</strong><p>Time away confirmed</p></article>
+<article class="stat"><span>Declined</span><strong>{{ rejected|length }}</strong><p>Requests not approved</p></article>
+</section>
+<section class="panel history manager-history"><div class="section-heading"><div><p class="eyebrow"><span class="signal"></span> TEAM ACTIVITY</p><h2>Leave review queue</h2></div><span class="count-pill">{{ pending|length }} pending</span></div>
+<p class="muted">Pending requests appear first. Approvals use the employee's current balance.</p>
+{% if requests %}
+<div class="table-wrap"><table><thead><tr><th>Request</th><th>Employee</th><th>Dates</th><th>Days</th><th>Reason</th><th>Status</th><th>Decision</th></tr></thead>
+<tbody>{% for leave in requests %}<tr><td>#{{ leave.id }}</td><td><strong>{{ leave.name }}</strong><small>{{ leave.balance }} days available</small></td><td class="dates">{{ leave.from_date }}<small>to {{ leave.to_date }}</small></td><td><strong>{{ leave.days }}</strong></td><td class="reason">{{ leave.reason }}</td><td><span class="badge {{ leave.status|lower }}">{{ leave.status }}</span></td><td>{% if leave.status == 'Pending' %}<div class="actions">{% for action in ['approve', 'reject'] %}<form method="post" action="{{ url_for('review_leave',request_id=leave.id,action=action) }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="{{ 'secondary' if action == 'reject' else '' }}">{{ action|title }}</button></form>{% endfor %}</div>{% else %}<span class="muted">Reviewed</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty"><span aria-hidden="true">✦</span><h3>All clear across the galaxy</h3><p>Employee requests will appear here when they are submitted.</p></div>{% endif %}
+</section>
+{% endblock %}

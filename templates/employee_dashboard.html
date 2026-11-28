@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% block content %}
+{% set pending = requests|selectattr('status','equalto','Pending')|list %}
+{% set approved = requests|selectattr('status','equalto','Approved')|list %}
+{% set rejected = requests|selectattr('status','equalto','Rejected')|list %}
+<header class="hero space-hero employee-hero">
+<div class="hero-copy"><p class="eyebrow"><span class="signal"></span> EMPLOYEE PORTAL · LEAVEFLOW</p><h1>Make room<br>for <span>life.</span></h1><p>Your time away, balance, and requests — all moving in the right direction.</p><div class="hero-tags"><span>{{ g.user.balance }} days available</span><span>Plan your next break</span></div></div>
+<div class="space-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="planet"><span class="planet-surface"></span><span class="planet-clouds"></span></div><span class="space-label">YOUR TIME, YOUR TERMS</span></div>
+</header>
+<section class="stats" aria-label="Leave summary">
+<article class="stat balance"><span>Available balance</span><strong>{{ g.user.balance }}<small> days</small></strong><p>From your 12-day allowance</p></article>
+<article class="stat"><span>Pending review</span><strong>{{ pending|length }}</strong><p>Waiting for a decision</p></article>
+<article class="stat"><span>Approved</span><strong>{{ approved|length }}</strong><p>Time away confirmed</p></article>
+<article class="stat"><span>Declined</span><strong>{{ rejected|length }}</strong><p>Requests not approved</p></article>
+</section>
+<div class="workspace">
+<section class="panel apply-panel"><p class="eyebrow"><span class="signal"></span> PLAN AHEAD</p><h2>Request time off</h2><p class="muted">Both dates count. Sundays are excluded.</p>
+<form method="post" action="{{ url_for('apply_leave') }}">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<label>From date<input id="from-date" type="date" name="from_date" min="{{ today }}" required></label>
+<label>To date<input id="to-date" type="date" name="to_date" min="{{ today }}" required></label>
+<p class="estimate" id="day-estimate" aria-live="polite">Choose dates to preview leave days.</p>
+<label>Reason<textarea name="reason" maxlength="1000" rows="4" placeholder="What would you like your manager to know?" required></textarea></label>
+<button>Send request <span aria-hidden="true">↗</span></button>
+</form></section>
+<section class="panel history"><div class="section-heading"><div><p class="eyebrow"><span class="signal"></span> YOUR ACTIVITY</p><h2>Request history</h2></div><span class="count-pill">{{ requests|length }} total</span></div>
+<p class="muted">Keep track of every application and its latest status.</p>
+{% if requests %}
+<div class="table-wrap"><table><thead><tr><th>Request</th><th>Dates</th><th>Days</th><th>Reason</th><th>Status</th></tr></thead>
+<tbody>{% for leave in requests %}<tr><td>#{{ leave.id }}</td><td class="dates">{{ leave.from_date }}<small>to {{ leave.to_date }}</small></td><td><strong>{{ leave.days }}</strong></td><td class="reason">{{ leave.reason }}</td><td><span class="badge {{ leave.status|lower }}">{{ leave.status }}</span></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty"><span aria-hidden="true">✦</span><h3>Your next chapter starts here</h3><p>Submit your first leave request and it will appear here.</p></div>{% endif %}
+</section></div>
+{% endblock %}
